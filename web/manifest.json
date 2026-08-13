@@ -1,0 +1,37 @@
+{
+    "name": "บันทึกใจ - Thai Journal",
+    "short_name": "บันทึกใจ",
+    "start_url": "/thai-journal/",
+    "display": "standalone",
+    "background_color": "#FDF6E3",
+    "theme_color": "#F5EFE6",
+    "description": "บันทึกใจ - สมุดบันทึกและวาดเขียนภาษาไทย บันทึกความคิด ความรู้สึก และเสียงของคุณ",
+    "lang": "th-TH",
+    "orientation": "any",
+    "prefer_related_applications": false,
+    "scope": "/thai-journal/",
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

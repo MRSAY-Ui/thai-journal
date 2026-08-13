@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th-TH">
+<head>
+  <!--
+    บันทึกใจ - Thai Journal PWA
+    iOS Safari critical fixes per PLAN.md Section 3:
+    - viewport-fit=cover for notch/Dynamic Island
+    - apple-mobile-web-app-capable + black-translucent status bar (standalone fullscreen)
+    - overscroll lock + touch-action none (drawing canvas must own all gestures)
+    - body position:fixed + safe-area env() insets so Flutter paints under the status bar
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="บันทึกใจ - สมุดบันทึกและวาดเขียนภาษาไทย บันทึกความคิด ความรู้สึก และเสียงของคุณ">
+
+  <!-- Viewport: cover the full screen incl. safe areas; never allow browser zoom -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+
+  <!-- iOS PWA meta tags -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="บันทึกใจ">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-startup-image" href="icons/Icon-512.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>บันทึกใจ - Thai Journal</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    /* Overscroll lock: no rubber-banding, no pull-to-refresh, no browser gestures */
+    html {
+      overscroll-behavior: none;
+      touch-action: none;
+      height: 100%;
+      -webkit-text-size-adjust: 100%;
+    }
+    /* Fixed viewport so the Flutter canvas owns all input; safe-area insets applied */
+    body {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      margin: 0;
+      background: #FDF6E3;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
