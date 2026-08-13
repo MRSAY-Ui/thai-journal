@@ -8,8 +8,9 @@ Hive on **IndexedDB**, fonts and textures are bundled, so it works completely
 offline after the first visit — install it on your iPhone home screen or any
 browser.
 
-Built from the master blueprint in [`PLAN.md`](PLAN.md) (architecture) and
-[`DESIGN.md`](DESIGN.md) (UI/UX).
+The full architecture (Hive schema TypeIDs 1–15, Riverpod provider map, phases 1–7)
+is documented across the codebase in `lib/`; see the [project structure](#-project-structure)
+below for where everything lives.
 
 ---
 
@@ -199,7 +200,6 @@ node tool/browser_smoke_test.mjs               # in another
 | Texture: grid / lined / dotted | `assets/textures/paper-{grid,lined,dotted}.png` | Image fallbacks for the classic templates |
 | Texture generator | `tool/generate_textures.py` | Deterministic Pillow script that regenerates all textures |
 | Browser smoke test | `tool/browser_smoke_test.mjs` | Headless-Chrome E2E flow test (console-error gate) |
-| ASCII preview | `tool/png_ascii.mjs` | Decode a screenshot to ASCII art for terminal inspection |
 
 ### Fallback-safe by design (no files required)
 
@@ -253,10 +253,3 @@ lib/
 │       └── journal/    # mood journal
 └── main.dart / app.dart
 ```
-
----
-
-## 📄 Docs
-
-- [`PLAN.md`](PLAN.md) — full architecture, phases 1–7, Hive schema (TypeIDs 1–15), Riverpod provider map
-- [`DESIGN.md`](DESIGN.md) — UI/UX guidelines: iOS PWA behavior, touch targets (44 pt), Thai typography, color system
