@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../../data/models/notebook_model.dart';
 import 'book_cover_3d.dart';
 
-/// The 2-column notebook grid as a sliver (PLAN.md Phase 2 - NotebookGrid
-/// 2-column), rendered inside the bookshelf's CustomScrollView. Rebuilds only
-/// the grid, per PLAN.md Section 2 ("Rebuilds only grid").
+/// Responsive notebook grid sliver, rendered inside the bookshelf's
+/// CustomScrollView. Column count adapts to the available width (~210px per
+/// cover): 2 columns on phones, 3-4 on tablets, 5-6+ on desktop, so covers
+/// keep a consistent size on every screen (PLAN.md Phase 2 grid, responsive).
 class NotebookGridSliver extends StatelessWidget {
   const NotebookGridSliver({
     super.key,
@@ -33,8 +34,9 @@ class NotebookGridSliver extends StatelessWidget {
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
       sliver: SliverGrid(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
+        // ~210px per cover -> 2 columns on phones, more on wider screens.
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 210,
           mainAxisSpacing: 24,
           crossAxisSpacing: 20,
           childAspectRatio: 0.66,
@@ -92,7 +94,8 @@ class BookshelfEmptyState extends StatelessWidget {
 }
 
 /// A single notebook: 3D cover + title + favorite badge.
-class NotebookCard extends StatelessWidget {
+/// Hovering (desktop) lifts the cover slightly and shows a pointer cursor.
+class NotebookCard extends StatefulWidget {
   const NotebookCard({
     super.key,
     required this.notebook,
@@ -105,36 +108,53 @@ class NotebookCard extends StatelessWidget {
   final VoidCallback onLongPress;
 
   @override
+  State<NotebookCard> createState() => _NotebookCardState();
+}
+
+class _NotebookCardState extends State<NotebookCard> {
+  bool _hover = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: BookCover3D(
-            cover: notebook.cover,
-            titleTh: notebook.titleTh,
-            seed: notebook.id.hashCode,
-            onTap: onTap,
-            onLongPress: onLongPress,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      cursor: SystemMouseCursors.click,
+      child: AnimatedScale(
+        scale: _hover ? 1.02 : 1.0,
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Text(
-                notebook.titleTh,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              child: BookCover3D(
+                cover: widget.notebook.cover,
+                titleTh: widget.notebook.titleTh,
+                seed: widget.notebook.id.hashCode,
+                onTap: widget.onTap,
+                onLongPress: widget.onLongPress,
               ),
             ),
-            if (notebook.isFavorite)
-              Icon(Icons.star_rounded, size: 18, color: theme.colorScheme.primary),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.notebook.titleTh,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                if (widget.notebook.isFavorite)
+                  Icon(Icons.star_rounded, size: 18, color: theme.colorScheme.primary),
+              ],
+            ),
           ],
         ),
-      ],
+      ),
     );
   }
 }

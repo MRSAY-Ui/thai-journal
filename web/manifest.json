@@ -1,6 +1,7 @@
 {
     "name": "บันทึกใจ - Thai Journal",
     "short_name": "บันทึกใจ",
+    "id": "/thai-journal/",
     "start_url": "/thai-journal/",
     "display": "standalone",
     "background_color": "#FDF6E3",

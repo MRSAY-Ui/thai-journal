@@ -40,6 +40,9 @@ class _CanvasToolbarState extends ConsumerState<CanvasToolbar> {
     final l10n = AppLocalizations.of(context);
     final PenToolState pen = ref.watch(penToolProvider);
 
+    // Cap the pill to the screen width and let the rows scroll horizontally on
+    // narrow phones (e.g. iPhone SE 320pt) instead of overflowing.
+    final double maxWidth = MediaQuery.sizeOf(context).width - 16;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -54,9 +57,13 @@ class _CanvasToolbarState extends ConsumerState<CanvasToolbar> {
           ),
         ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
           // ---- Pen row (6 pens) -------------------------------------------------
           SizedBox(
             height: 44,
@@ -204,7 +211,9 @@ class _CanvasToolbarState extends ConsumerState<CanvasToolbar> {
           ),
         ],
       ),
-    );
+      ),
+    ),
+  );
   }
 
   /// Picks a color from the wheel at [local] position. Keeps the current

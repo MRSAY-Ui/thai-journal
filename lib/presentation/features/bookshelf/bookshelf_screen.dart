@@ -42,7 +42,14 @@ class _BookshelfScreenState extends ConsumerState<BookshelfScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.appTitle),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('📔', style: TextStyle(fontSize: 20)),
+            const SizedBox(width: 8),
+            Text(l10n.appTitle),
+          ],
+        ),
         actions: [
           IconButton(
             icon: Icon(_searchActive ? Icons.close : Icons.search),
@@ -94,6 +101,14 @@ class _BookshelfScreenState extends ConsumerState<BookshelfScreen> {
             onNotebookLongPress: _notebookActions,
             onSelectTag: (tag) => ref.read(bookshelfProvider.notifier).setActiveTag(tag),
           );
+          // Cap the shelf at ~1400px and center it on ultra-wide desktops;
+          // phones/tablets keep the full width.
+          final Widget shelf = Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1400),
+              child: content,
+            ),
+          );
           if (constraints.maxWidth >= 720) {
             return Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -104,11 +119,11 @@ class _BookshelfScreenState extends ConsumerState<BookshelfScreen> {
                   onOpenFolder: _openFolder,
                   onNewFolder: _createFolder,
                 ),
-                Expanded(child: content),
+                Expanded(child: shelf),
               ],
             );
           }
-          return content;
+          return shelf;
         },
       ),
     );

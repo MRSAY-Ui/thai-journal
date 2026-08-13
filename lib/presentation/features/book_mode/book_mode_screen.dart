@@ -348,23 +348,30 @@ class _BookPage extends ConsumerWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-        child: Container(
-          decoration: BoxDecoration(
-            boxShadow: const <BoxShadow>[
-              BoxShadow(
-                color: Color(0x24000000),
-                blurRadius: 18,
-                offset: Offset(0, 6),
+        // Keep an A4-ish book feel on wide/desktop screens: cap the page at
+        // 720px and center it instead of stretching edge to edge.
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Container(
+              decoration: BoxDecoration(
+                boxShadow: const <BoxShadow>[
+                  BoxShadow(
+                    color: Color(0x24000000),
+                    blurRadius: 18,
+                    offset: Offset(0, 6),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: CustomPaint(
-              size: Size.infinite,
-              painter: _BookPagePainter(
-                template: template,
-                strokes: canvas.strokes,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: _BookPagePainter(
+                    template: template,
+                    strokes: canvas.strokes,
+                  ),
+                ),
               ),
             ),
           ),

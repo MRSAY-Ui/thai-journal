@@ -1,10 +1,12 @@
 # บันทึกใจ - Thai Journal
 
-A handwriting-first journaling **PWA for iOS Safari** — 100% Thai UI. Draw with a
-premium 6-pen ink engine, organize notebooks in a CollaNote-style 3D bookshelf,
-record voice notes that illuminate your strokes, place stickers, and back up
-everything to a single zip file. Data lives in **Hive**, which runs on
-**IndexedDB** on the web (offline-first PWA) with zero server.
+A full-fledged **note-taking website** — 100% Thai UI. Draw with a premium
+6-pen ink engine, organize notebooks in a CollaNote-style 3D bookshelf, record
+voice notes that illuminate your strokes, place stickers, and back up
+everything to a single zip file. It is an **offline-first PWA**: data lives in
+Hive on **IndexedDB**, fonts and textures are bundled, so it works completely
+offline after the first visit — install it on your iPhone home screen or any
+browser.
 
 Built from the master blueprint in [`PLAN.md`](PLAN.md) (architecture) and
 [`DESIGN.md`](DESIGN.md) (UI/UX).
@@ -32,11 +34,10 @@ Built from the master blueprint in [`PLAN.md`](PLAN.md) (architecture) and
 | [Flutter](https://docs.flutter.dev/get-started/install) | **3.35+** (stable) | Verified on 3.35.7 |
 | Dart SDK | **^3.9.2** (bundled with Flutter) | Declared in `pubspec.yaml` |
 | Chrome (dev) | any recent | Required for `flutter run -d chrome` web debugging |
-| Xcode (iOS) | 15+ | Only if building for iOS/iOS Simulator on macOS |
-| Android Studio/SDK | — | Only if building for Android |
 
-> **Web is the primary target** (iOS Safari PWA). iOS/Android builds work but are
-> secondary — see the [platform notes](#-platform-notes) below.
+> **This is a web-first application.** The project has no `ios/` or `android/`
+> platform folders — it builds to the browser (and installs as a PWA on any
+> device).
 
 ---
 
@@ -64,7 +65,7 @@ mobile — there is **no server, no API key, no database to configure**.
 
 ## ▶️ Run locally
 
-### Web (recommended — this is the PWA target)
+### Web (the only target)
 
 ```bash
 flutter run -d chrome
@@ -78,21 +79,6 @@ cd build/web && python3 -m http.server 8080
 # open http://localhost:8080
 ```
 
-### iOS
-
-```bash
-flutter run -d <ios-device-or-simulator-id>   # e.g. -d iphone
-```
-
-> Requires macOS + Xcode. To run as a standalone (installed) app on a physical
-> device you must sign the project in Xcode first.
-
-### Android
-
-```bash
-flutter run -d <android-device-or-emulator-id>   # e.g. -d emulator-5554
-```
-
 ---
 
 ## 🏗️ Build commands
@@ -100,10 +86,7 @@ flutter run -d <android-device-or-emulator-id>   # e.g. -d emulator-5554
 | Target | Command | Output |
 |--------|---------|--------|
 | Web PWA (release) | `flutter build web --release --pwa-strategy offline-first` | `build/web/` |
-| Web (with base path) | `flutter build web --release --base-href /thai-journal/` | `build/web/` (for GitHub Pages) |
-| iOS (release) | `flutter build ios --release` | iOS app bundle |
-| Android APK | `flutter build apk --release` | `build/app/outputs/flutter-apk/` |
-| Android App Bundle | `flutter build appbundle --release` | `build/app/outputs/bundle/` |
+| Web (base path) | `flutter build web --release --base-href /thai-journal/` | `build/web/` (for GitHub Pages) |
 
 **Quality gates** (run before every release):
 
@@ -157,9 +140,13 @@ deploys to GitHub Pages on every push to `main`.
 ## 🧪 Testing
 
 ```bash
-flutter test                      # full suite
-flutter test test/bookshelf_test.dart   # bookshelf UI flow (fake repository)
-flutter test test/phase37_test.dart     # ink/shape/canvas/backup/JSON round-trips
+flutter test                      # full unit/widget suite
+flutter analyze                   # static analysis (must be clean)
+
+# End-to-end browser smoke test (loads the built app in headless Chrome,
+# clicks through create → draw → undo → settings → mood, and reports any
+# console errors). Requires the app served on :8080:
+node tool/browser_smoke_test.mjs
 ```
 
 The suite (46 tests) covers: Hive model TypeAdapters + JSON round-trips, nested
@@ -167,6 +154,20 @@ folder CRUD + cascade delete, search/tag/favorite filters, the full bookshelf
 UI flow, the ink engine's velocity-pressure simulation, the shape detector
 (line/circle/rect/triangle), canvas notifier (draw/undo/lasso/erase/fill/
 stickers), and backup zip round-trips.
+
+## 🔎 Browser smoke testing
+
+`tool/browser_smoke_test.mjs` drives the real web build in headless Chrome via
+CDP: it enables the accessibility tree (`ensureSemantics()` in `main.dart`),
+clicks through the core user flows (create notebook with a typed title, open
+book mode, draw a stroke, undo, settings, mood) using semantic labels, and
+fails if any console error / exception / failed request appears. Run it after
+any UI change:
+
+```bash
+cd build/web && python3 -m http.server 8080   # in one terminal
+node tool/browser_smoke_test.mjs               # in another
+```
 
 ---
 
@@ -197,6 +198,8 @@ stickers), and backup zip round-trips.
 | Texture: vintage paper | `assets/textures/paper-vintage.png` | Aged-paper full-page texture (available for covers/future use) |
 | Texture: grid / lined / dotted | `assets/textures/paper-{grid,lined,dotted}.png` | Image fallbacks for the classic templates |
 | Texture generator | `tool/generate_textures.py` | Deterministic Pillow script that regenerates all textures |
+| Browser smoke test | `tool/browser_smoke_test.mjs` | Headless-Chrome E2E flow test (console-error gate) |
+| ASCII preview | `tool/png_ascii.mjs` | Decode a screenshot to ASCII art for terminal inspection |
 
 ### Fallback-safe by design (no files required)
 
