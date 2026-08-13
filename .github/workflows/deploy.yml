@@ -22,17 +22,33 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
+          # Pin the exact SDK verified locally (Flutter 3.35.7) so deploy builds
+          # are deterministic; matches the root `pubspec.yaml` sdk constraint.
+          flutter-version: 3.35.7
           channel: stable
+
+      - name: Cache pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            .dart_tool
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
 
       - name: Install dependencies
         run: flutter pub get
 
       - name: Build web PWA (offline-first)
+        # base-href must match web/manifest.json start_url/scope (/thai-journal/)
+        # so the deployed artifact resolves assets under the Pages subpath.
         run: flutter build web --release --pwa-strategy offline-first --base-href /thai-journal/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
+          # Deploy ONLY the compiled web bundle, never the repo root.
           path: build/web
 
   deploy:
